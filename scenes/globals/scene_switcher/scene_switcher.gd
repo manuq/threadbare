@@ -135,6 +135,8 @@ func _start_opening_quest() -> void:
 ## Tell the embedding game that this StoryQuest is ready, and wait for its
 ## [constant EXTERNAL_QUEST_START] message.
 func _wait_for_start() -> void:
+	# Black while hidden, to fade in when the embedding game starts the quest.
+	Transitions.do_out_transition(Transition.Effect.FADE, 0.0)
 	_on_parent_message_ref = JavaScriptBridge.create_callback(_on_parent_message)
 	_window.addEventListener("message", _on_parent_message_ref)
 	_post_to_parent({ "type": EXTERNAL_QUEST_READY })
@@ -155,6 +157,7 @@ func _on_parent_message(args: Array) -> void:
 	AudioServer.set_bus_mute(0, false)
 	get_tree().paused = false
 	_start_opening_quest()
+	Transitions.do_in_transition()
 
 
 ## Return the message for the embedding game when leaving the StoryQuest, see
