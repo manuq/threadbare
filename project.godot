@@ -339,5 +339,6 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [threadbare]
 
+general/opening_quest="uid://cnfbhmhlapi0d"
 general/home_scene.bric_cider="uid://stdqc6ttomff"
 general/opening_quest.bric_cider="uid://cnfbhmhlapi0d"
