@@ -7,20 +7,19 @@ const SETTINGS_PATH := "user://settings.cfg"
 const META_SECTION := "Meta"
 const VERSION_KEY := "Version"
 
-## Version of the settings, with semantic versioning: "MAJOR.MINOR.PATCH".
-## [br]- MAJOR: increase it for an incompatible change, like renaming or removing
-## a key, or changing what its values mean. Settings of another major version
-## are discarded, both from the settings file and from another game, see
-## [method apply_settings_text].
-## [br]- MINOR: increase it when adding a key. Settings of another minor version
-## are still applied: a game that doesn't know a key ignores it, and a key that
-## is missing keeps its default. This way a StoryQuest created from an older
-## StoryQuest Kit still receives the settings of the main game.
-## [br]- PATCH: increase it for a compatible fix, like a default value.
+## Version of the settings. Increase it for an incompatible change, like
+## renaming or removing a key, or changing what its values mean. Settings of
+## another version are discarded, both from the settings file and from another
+## game, see [method apply_settings_text].
 ## [br][br]
-## Before semantic versioning, the version was an integer, which counts as the
-## major version. See [method is_compatible_version].
-const VERSION := "1.0.0"
+## Adding a key doesn't need a new version: a game that doesn't know a key
+## ignores it, and a key that is missing keeps its default. This way a
+## StoryQuest created from an older StoryQuest Kit still receives the settings
+## of the main game.
+## [br][br]
+## Keep it an integer: older builds compare it with [code]!=[/code] to theirs,
+## which fails for other types.
+const VERSION := 1
 
 ## Name of the query string parameter that carries the settings in the URL of a
 ## web build, as made by [method get_settings_text].
@@ -97,28 +96,10 @@ func _restore_volumes() -> void:
 		_set_volume(bus_idx, clampf(volume_linear, 0.0, max_volume_linear))
 
 
-## Return the major version of [param version], which is a string like
-## [code]"1.2.3"[/code], or an integer from before semantic versioning. Return
-## -1 if it isn't a valid version.
-static func get_major_version(version: Variant) -> int:
-	if version is int:
-		return version
-	if version is not String:
-		return -1
-	var parts := (version as String).split(".")
-	if parts.size() != 3:
-		return -1
-	for part in parts:
-		if not part.is_valid_int() or part.to_int() < 0:
-			return -1
-	return parts[0].to_int()
-
-
 ## Return true if settings of [param version] can be used by this game, which
-## is when the major version is the same as in [constant VERSION].
+## is when it's [constant VERSION].
 static func is_compatible_version(version: Variant) -> bool:
-	var major := get_major_version(version)
-	return major != -1 and major == get_major_version(VERSION)
+	return version is int and version == VERSION
 
 
 ## On the web, apply the settings passed in the query string by the game that
