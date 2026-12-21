@@ -26,6 +26,16 @@ const VERSION := "1.0.0"
 ## web build, as made by [method get_settings_text].
 const URL_PARAMETER := "settings"
 
+## Remove a query parameter from the URL of the page, without reloading it or
+## adding a history entry.
+const REMOVE_URL_PARAMETER_SCRIPT := """
+(function () {
+	const url = new URL(window.location.href);
+	url.searchParams.delete('%s');
+	window.history.replaceState(window.history.state, '', url.href);
+})();
+"""
+
 const VOLUME_SECTION := "Volume"
 
 const DISPLAY_SECTION := "Display"
@@ -112,14 +122,19 @@ static func is_compatible_version(version: Variant) -> bool:
 
 
 ## On the web, apply the settings passed in the query string by the game that
-## opened this one, see [ExternalQuest].
+## opened this one, see [ExternalQuest]. Then remove them from the address bar:
+## they are saved, so reloading the page keeps them, and the URL is cleaner to
+## share.
 func _apply_settings_from_url() -> void:
 	if not OS.has_feature("web"):
 		return
 	var query := "new URLSearchParams(window.location.search).get('%s')"
 	var settings_text: Variant = JavaScriptBridge.eval(query % URL_PARAMETER)
+	if settings_text == null:
+		return
 	if settings_text is String and settings_text:
 		apply_settings_text(settings_text)
+	JavaScriptBridge.eval(REMOVE_URL_PARAMETER_SCRIPT % URL_PARAMETER)
 
 
 ## Return the settings as the text of a [ConfigFile], for passing them to
