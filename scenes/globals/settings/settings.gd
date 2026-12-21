@@ -16,9 +16,6 @@ const VERSION_KEY := "Version"
 ## ignores it, and a key that is missing keeps its default. This way a
 ## StoryQuest created from an older StoryQuest Kit still receives the settings
 ## of the main game.
-## [br][br]
-## Keep it an integer: older builds compare it with [code]!=[/code] to theirs,
-## which fails for other types.
 const VERSION := 1
 
 ## Name of the query string parameter that carries the settings in the URL of a
@@ -75,7 +72,7 @@ func _ready() -> void:
 		push_error("Failed to load %s: %s" % [SETTINGS_PATH, err])
 
 	var file_version: Variant = _settings.get_value(META_SECTION, VERSION_KEY, 0)
-	if not is_compatible_version(file_version):
+	if file_version != VERSION:
 		_settings.clear()
 	_settings.set_value(META_SECTION, VERSION_KEY, VERSION)
 
@@ -94,12 +91,6 @@ func _restore_volumes() -> void:
 		_default_volumes[bus] = max_volume_linear
 		var volume_linear: float = _settings.get_value(VOLUME_SECTION, bus, max_volume_linear)
 		_set_volume(bus_idx, clampf(volume_linear, 0.0, max_volume_linear))
-
-
-## Return true if settings of [param version] can be used by this game, which
-## is when it's [constant VERSION].
-static func is_compatible_version(version: Variant) -> bool:
-	return version is int and version == VERSION
 
 
 ## On the web, apply the settings passed in the query string by the game that
@@ -135,7 +126,7 @@ func apply_settings_text(settings_text: String) -> Error:
 		push_warning("Failed to parse the settings text: ", error_string(err))
 		return err
 	var received_version: Variant = received.get_value(META_SECTION, VERSION_KEY, 0)
-	if not is_compatible_version(received_version):
+	if received_version != VERSION:
 		push_warning(
 			"Ignoring settings text of version %s, expected %s" % [received_version, VERSION]
 		)
